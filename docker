@@ -1,0 +1,27 @@
+name: Docker Save to Artifact
+on:
+  workflow_dispatch:
+    inputs:
+      image_name:
+        description: '镜像名称 (例如 nyanmisaka/jellyfin)'
+        required: true
+        default: 'nyanmisaka/jellyfin'
+      image_tag:
+        description: '镜像标签 (例如 latest)'
+        required: true
+        default: 'latest'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and Save Docker Image
+        run: |
+          docker pull ${{ github.event.inputs.image_name }}:${{ github.event.inputs.image_tag }}
+          docker save ${{ github.event.inputs.image_name }}:${{ github.event.inputs.image_tag }} -o image.tar
+      
+      - name: Upload Tar as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-tar
+          path: image.tar
